@@ -91,32 +91,31 @@ const CertificateTemplate = forwardRef<HTMLDivElement, CertificateTemplateProps>
               Names too long for the gap get their own centered line above it. */}
           {(() => {
             const len = courseName.length;
-            // >26 chars can't fit the gap — render on its own centered line above it
+            // >26 chars wraps to two lines inside the gap at a smaller size
             const tooLongForGap = !isGovt && len > 26;
-            const mediumName = len > 18 && len <= 26;
-            const fontSize = isGovt ? '20px' : tooLongForGap ? '15px' : mediumName ? '13px' : '16px';
-            const spacing = tooLongForGap ? '1.5px' : mediumName ? '1px' : '2px';
+            const fontSize = isGovt ? '20px' : tooLongForGap ? '12px' : '16px';
+            const spacing = tooLongForGap ? '0.5px' : '1px';
             return (
               <div
                 style={{
                   position: 'absolute',
-                  top: isGovt ? '435px' : (tooLongForGap ? '404px' : '430px'),
-                  left: isGovt || tooLongForGap ? '0' : '395px',
-                  width: isGovt || tooLongForGap ? '100%' : '242px',
+                  top: isGovt ? '435px' : (tooLongForGap ? '423px' : '434px'),
+                  left: isGovt ? '0' : '395px',
+                  width: isGovt ? '100%' : '242px',
                   textAlign: 'center',
-                  lineHeight: '1'
+                  lineHeight: '1.1'
                 }}
               >
                 <p
                   style={{
                     fontSize,
                     fontWeight: 'bold',
-                    color: isGovt ? '#000000' : '#8B4513',
+                    color: isGovt ? '#000000' : '#2c438e',
                     textTransform: 'uppercase',
                     letterSpacing: spacing,
                     fontFamily: 'Arial, sans-serif',
                     margin: 0,
-                    whiteSpace: 'nowrap',
+                    whiteSpace: tooLongForGap ? 'normal' : 'nowrap',
                     overflow: 'hidden'
                   }}
                 >
@@ -132,8 +131,8 @@ const CertificateTemplate = forwardRef<HTMLDivElement, CertificateTemplateProps>
               position: 'absolute',
               width: isGovt ? '100%' : 'auto',
               textAlign: isGovt ? 'center' : 'left',
-              top: isGovt ? '490px' : '449px',
-              left: isGovt ? '0' : '424px',
+              top: isGovt ? '490px' : '457px',
+              left: isGovt ? '0' : '420px',
             }}
           >
             <p
