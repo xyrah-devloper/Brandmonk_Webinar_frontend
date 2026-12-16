@@ -48,7 +48,7 @@ const CertificateTemplate = forwardRef<HTMLDivElement, CertificateTemplateProps>
         {/* Content Overlays - Positioned based on actual certificate layout */}
         <div style={{ position: 'relative', width: '100%', height: '100%' }}>
           
-          {/* Student Name - Left aligned to match underline start */}
+          {/* Student Name - Centered horizontally */}
           {(() => {
             const wordCount = studentName.trim().split(/\s+/).length;
             const nameLength = studentName.length;
@@ -58,19 +58,19 @@ const CertificateTemplate = forwardRef<HTMLDivElement, CertificateTemplateProps>
               fontSize = nameLength > 22 ? '30px' : nameLength > 18 ? '36px' : '38px';
             }
             return (
-              <div 
-                style={{ 
+              <div
+                style={{
                   position: 'absolute',
-                  top: isGovt ? '290px' : '312px', 
-                  left: isGovt ? '0' : '88px',
-                  width: isGovt ? '100%' : 'auto', // Center aligning for Govt as is typical, left for Standard
-                  textAlign: isGovt ? 'center' : 'left',
+                  top: isGovt ? '290px' : '350px',
+                  left: '0',
+                  width: '100%',
+                  textAlign: 'center',
                   display: 'flex',
-                  justifyContent: isGovt ? 'center' : 'flex-start'
+                  justifyContent: 'center'
                 }}
               >
-                <h2 
-                  style={{ 
+                <h2
+                  style={{
                     fontSize: fontSize,
                     fontWeight: 'bold',
                     color: isGovt ? '#000000' : '#1a1a1a',
@@ -87,48 +87,63 @@ const CertificateTemplate = forwardRef<HTMLDivElement, CertificateTemplateProps>
             );
           })()}
 
-          {/* Course/Webinar Name - After "WEBINAR WHICH WAS HELD ON" text */}
-          <div 
-            style={{ 
-              position: 'absolute',
-              top: isGovt ? '435px' : '412px', 
-              left: isGovt ? '0' : '333px',
-              width: isGovt ? '100%' : 'auto',
-              textAlign: isGovt ? 'center' : 'left'
-            }}
-          >
-            <p 
-              style={{ 
-                fontSize: isGovt ? '20px' : '18px',
-                fontWeight: 'bold',
-                color: isGovt ? '#000000' : '#8B4513',
-                textTransform: 'uppercase',
-                letterSpacing: '3px',
-                fontFamily: 'Arial, sans-serif',
-                margin: 0
-              }}
-            >
-              {courseName}
-            </p>
-          </div>
+          {/* Course/Webinar Name - Inside the gap on the "participating in the ___ webinar which was" line.
+              Names too long for the gap get their own centered line above it. */}
+          {(() => {
+            const len = courseName.length;
+            // >26 chars can't fit the gap — render on its own centered line above it
+            const tooLongForGap = !isGovt && len > 26;
+            const mediumName = len > 18 && len <= 26;
+            const fontSize = isGovt ? '20px' : tooLongForGap ? '15px' : mediumName ? '13px' : '16px';
+            const spacing = tooLongForGap ? '1.5px' : mediumName ? '1px' : '2px';
+            return (
+              <div
+                style={{
+                  position: 'absolute',
+                  top: isGovt ? '435px' : (tooLongForGap ? '404px' : '430px'),
+                  left: isGovt || tooLongForGap ? '0' : '395px',
+                  width: isGovt || tooLongForGap ? '100%' : '242px',
+                  textAlign: 'center',
+                  lineHeight: '1'
+                }}
+              >
+                <p
+                  style={{
+                    fontSize,
+                    fontWeight: 'bold',
+                    color: isGovt ? '#000000' : '#8B4513',
+                    textTransform: 'uppercase',
+                    letterSpacing: spacing,
+                    fontFamily: 'Arial, sans-serif',
+                    margin: 0,
+                    whiteSpace: 'nowrap',
+                    overflow: 'hidden'
+                  }}
+                >
+                  {courseName}
+                </p>
+              </div>
+            );
+          })()}
 
-          {/* Date - Centered below webinar info */}
-          <div 
-            style={{ 
+          {/* Date - Standard template has "held on" baked in; the date follows it on that line */}
+          <div
+            style={{
               position: 'absolute',
-              width: isGovt ? '100%' : '55%',
-              textAlign: 'center',
-              top: isGovt ? '490px' : '440px', 
-              left: isGovt ? '0' : '160px',
+              width: isGovt ? '100%' : 'auto',
+              textAlign: isGovt ? 'center' : 'left',
+              top: isGovt ? '490px' : '449px',
+              left: isGovt ? '0' : '424px',
             }}
           >
-            <p 
-              style={{ 
-                fontSize: '16px',
+            <p
+              style={{
+                fontSize: isGovt ? '16px' : '17px',
                 fontWeight: '600',
-                color: '#333333',
-                fontFamily: 'Arial, sans-serif',
-                margin: 0
+                color: isGovt ? '#333333' : '#2c438e',
+                fontFamily: 'Poppins, Arial, sans-serif',
+                margin: 0,
+                whiteSpace: 'nowrap'
               }}
             >
               {date}
