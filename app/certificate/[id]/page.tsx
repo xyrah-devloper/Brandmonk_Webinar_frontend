@@ -457,7 +457,8 @@ export default function CertificatePage({ params }: PageProps) {
             ref={certificateRef}
             studentName={student.name}
             courseName={student.webinarName}
-            date={new Date(student.dateOfRegistration || student.createdAt).toLocaleDateString('en-IN', {
+            date={new Date(student.webinarDate || student.dateOfRegistration || student.createdAt).toLocaleDateString('en-IN', {
+              timeZone: 'Asia/Kolkata',
               year: 'numeric',
               month: 'long',
               day: 'numeric'

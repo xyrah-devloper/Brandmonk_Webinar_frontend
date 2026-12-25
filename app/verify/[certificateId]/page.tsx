@@ -19,6 +19,7 @@ import { API_URL } from '@/utils/config';
 
 interface Certificate {
   _id: string;
+  type?: 'webinar';
   name: string;
   courseName: string;
   courseSlug: string;
@@ -74,8 +75,10 @@ export default function CertificateVerificationPage({ params }: PageProps) {
     fetchCertificate();
   }, [resolvedParams?.certificateId]);
 
+  const isWebinar = certificate?.type === 'webinar';
+
   const shareOnSocial = (platform: string) => {
-    const text = `I just completed the ${certificate?.courseName} course at Brand Monk Academy and received my certificate! 🎓`;
+    const text = `I just ${isWebinar ? 'attended' : 'completed'} the ${certificate?.courseName} ${isWebinar ? 'webinar' : 'course'} at Brand Monk Academy and received my certificate! 🎓`;
     const urls: { [key: string]: string } = {
       twitter: `https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}&url=https://brandmonkacademy.com`,
       linkedin: `https://www.linkedin.com/sharing/share-offsite/?url=https://brandmonkacademy.com`,
@@ -184,7 +187,7 @@ export default function CertificateVerificationPage({ params }: PageProps) {
               {/* Course */}
               <div className="p-4 bg-emerald-50 rounded-xl border border-emerald-200">
                 <p className="text-xs font-bold text-emerald-600 uppercase tracking-wider mb-1">
-                  Course Completed
+                  {isWebinar ? 'Webinar Attended' : 'Course Completed'}
                 </p>
                 <p className="text-lg font-bold text-gray-900">{certificate.courseName}</p>
               </div>
@@ -204,7 +207,7 @@ export default function CertificateVerificationPage({ params }: PageProps) {
                 <Calendar className="w-6 h-6 text-purple-600 flex-shrink-0" />
                 <div>
                   <p className="text-xs font-bold text-purple-600 uppercase tracking-wider">
-                    Issue Date
+                    {isWebinar ? 'Webinar Date' : 'Issue Date'}
                   </p>
                   <p className="text-sm font-semibold text-gray-900">
                     {new Date(certificate.dateOfRegistration).toLocaleDateString('en-IN', {
@@ -271,9 +274,9 @@ export default function CertificateVerificationPage({ params }: PageProps) {
                   Authenticity Verified
                 </p>
                 <p className="text-sm text-green-700 mt-1">
-                  This certificate has been digitally verified and is authentic. The holder has successfully completed the
+                  This certificate has been digitally verified and is authentic. The holder has {isWebinar ? 'participated in' : 'successfully completed'} the
                   {' '}
-                  <strong>{certificate.courseName}</strong> course at Brand Monk Academy.
+                  <strong>{certificate.courseName}</strong> {isWebinar ? 'webinar' : 'course'} at Brand Monk Academy.
                 </p>
               </div>
             </div>

@@ -33,7 +33,17 @@ export default function SuccessPage() {
     if (storedStudent) {
       const parsed = JSON.parse(storedStudent);
       setStudent(parsed);
-      
+
+      // Registrations stored before the webinar date was sent along: look it up, the certificate prints it.
+      if (!parsed.webinarDate && parsed._id) {
+        axios.get(`${API_URL}/api/students/${parsed._id}`)
+          .then((res) => {
+            const webinarDate = res.data?.student?.webinarDate;
+            if (webinarDate) setStudent((prev: any) => ({ ...prev, webinarDate }));
+          })
+          .catch(() => {});
+      }
+
       if (parsed.hasFollowedInstagram) {
         setStep(3);
         setDownloadReady(true);
@@ -437,7 +447,8 @@ export default function SuccessPage() {
             ref={certificateRef}
             studentName={student.name}
             courseName={student.webinarName}
-            date={new Date().toLocaleDateString('en-IN', {
+            date={new Date(student.webinarDate || Date.now()).toLocaleDateString('en-IN', {
+              timeZone: 'Asia/Kolkata',
               year: 'numeric',
               month: 'long',
               day: 'numeric'
