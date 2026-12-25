@@ -88,20 +88,23 @@ const CertificateTemplate = forwardRef<HTMLDivElement, CertificateTemplateProps>
           })()}
 
           {/* Course/Webinar Name - Inside the gap on the "participating in the ___ webinar which was" line.
-              Names too long for the gap get their own centered line above it. */}
+              This template is only ever drawn into the PDF by html2canvas, which places text about 8px lower than the
+              browser. The positions here are set for the PDF, and the text must not be clipped to its own box. */}
           {(() => {
             const len = courseName.length;
             // >26 chars wraps to two lines inside the gap at a smaller size
             const tooLongForGap = !isGovt && len > 26;
-            const fontSize = isGovt ? '20px' : tooLongForGap ? '12px' : '16px';
-            const spacing = tooLongForGap ? '0.5px' : '1px';
+            // 18-26 chars stay on one line at the smaller size, so they do not run into the sentence around the gap
+            const smallName = !isGovt && len > 17;
+            const fontSize = isGovt ? '20px' : smallName ? '12px' : '16px';
+            const spacing = smallName ? '0.5px' : '1px';
             return (
               <div
                 style={{
                   position: 'absolute',
-                  top: isGovt ? '435px' : (tooLongForGap ? '423px' : '434px'),
-                  left: isGovt ? '0' : '395px',
-                  width: isGovt ? '100%' : '242px',
+                  top: isGovt ? '435px' : (tooLongForGap ? '418px' : smallName ? '427px' : '423px'),
+                  left: isGovt ? '0' : tooLongForGap ? '415px' : '395px',
+                  width: isGovt ? '100%' : tooLongForGap ? '202px' : '242px',
                   textAlign: 'center',
                   lineHeight: '1.1'
                 }}
@@ -115,8 +118,7 @@ const CertificateTemplate = forwardRef<HTMLDivElement, CertificateTemplateProps>
                     letterSpacing: spacing,
                     fontFamily: 'Arial, sans-serif',
                     margin: 0,
-                    whiteSpace: tooLongForGap ? 'normal' : 'nowrap',
-                    overflow: 'hidden'
+                    whiteSpace: tooLongForGap ? 'normal' : 'nowrap'
                   }}
                 >
                   {courseName}
@@ -131,7 +133,7 @@ const CertificateTemplate = forwardRef<HTMLDivElement, CertificateTemplateProps>
               position: 'absolute',
               width: isGovt ? '100%' : 'auto',
               textAlign: isGovt ? 'center' : 'left',
-              top: isGovt ? '490px' : '457px',
+              top: isGovt ? '490px' : '449px',
               left: isGovt ? '0' : '420px',
             }}
           >
