@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
+import { flushSync } from 'react-dom';
 import axios from 'axios';
 import { jsPDF } from 'jspdf';
 import html2canvas from 'html2canvas';
@@ -33,17 +34,7 @@ export default function SuccessPage() {
     if (storedStudent) {
       const parsed = JSON.parse(storedStudent);
       setStudent(parsed);
-
-      // Registrations stored before the webinar date was sent along: look it up, the certificate prints it.
-      if (!parsed.webinarDate && parsed._id) {
-        axios.get(`${API_URL}/api/students/${parsed._id}`)
-          .then((res) => {
-            const webinarDate = res.data?.student?.webinarDate;
-            if (webinarDate) setStudent((prev: any) => ({ ...prev, webinarDate }));
-          })
-          .catch(() => {});
-      }
-
+      
       if (parsed.hasFollowedInstagram) {
         setStep(3);
         setDownloadReady(true);
@@ -96,6 +87,13 @@ export default function SuccessPage() {
     setLoading(true);
 
     try {
+      // Registrations stored before the webinar date was sent along: the certificate must not fall back to today's date.
+      if (!student.webinarDate) {
+        const res = await axios.get(`${API_URL}/api/students/${student._id}`);
+        const webinarDate = res.data?.student?.webinarDate;
+        if (webinarDate) flushSync(() => setStudent({ ...student, webinarDate }));
+      }
+
       const canvas = await html2canvas(certificateRef.current, {
         scale: 3,
         useCORS: true,
